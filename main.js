@@ -55,7 +55,6 @@ try {
     enter($('.brands h2'), 1);
     enter($('.final'), .25);
     footerName();
-    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
   }
 
   /* ---------- Menu ---------- */

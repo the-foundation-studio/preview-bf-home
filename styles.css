@@ -453,7 +453,7 @@ main { overflow-x: clip; }
 }
 
 
-@media screen and (prefers-reduced-motion: no-preference) {
+@media screen {
   .motion .stroke { clip-path: inset(-9px 100% -9px 0); transition: clip-path .6s var(--in-out) var(--wait, .3s); }
   .motion .in .stroke { clip-path: inset(-9px 0 -9px 0); }
 
@@ -553,7 +553,7 @@ main { overflow-x: clip; }
 }
 
 
-@media screen and (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+@media screen and (min-width: 1024px) {
   .motion .services { height: 450vh; margin-bottom: calc(-40 * var(--u)); }
   .motion .services__stage { --u: min(min(100vw, 1920px) / 1920, 100vh / 860); position: sticky; top: 0; height: 100vh; overflow: clip; isolation: isolate; }
   .motion .service { position: absolute; inset: calc(50% - 352.5 * var(--u)) 0 auto; min-height: 0; padding-top: calc(282 * var(--u)); }
