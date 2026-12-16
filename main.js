@@ -1,0 +1,420 @@
+try {
+(() => {
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const outCurve = (k) => 1 - (1 - clamp(k)) ** 4; // close to the CSS --out curve
+  const motion = root.classList.contains('motion');
+  const wide = matchMedia('(min-width: 1024px)');
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+
+  /* Runs draw(seconds, delta) only while el is on screen and the tab is visible. fps() can lower the rate */
+  function loop(el, draw, fps = () => 60) {
+    let seen = false, id = 0, last = 0, time = 0;
+    const tick = (now) => {
+      id = requestAnimationFrame(tick);
+      const delta = now - last;
+      if (delta < 1000 / fps() - 4) return;
+      last = now;
+      const step = Math.min(delta, 50) / 1000;
+      draw(time += step, step);
+    };
+    const update = () => {
+      const run = seen && !document.hidden;
+      if (run && !id) { last = performance.now(); id = requestAnimationFrame(tick); }
+      if (!run && id) { cancelAnimationFrame(id); id = 0; }
+    };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; el.classList.toggle('live', seen); update(); }).observe(el);
+    document.addEventListener('visibilitychange', update);
+  }
+
+  /* Adds .in once, when that share of el is on screen, or when the visitor is already past it */
+  function enter(el, share, done) {
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio < share && !(e.boundingClientRect.bottom < 0)) return;
+      io.disconnect();
+      el.classList.add('in');
+      done?.();
+    }, { threshold: [0, share] });
+    io.observe(el);
+  }
+
+  menu();
+  faq();
+  tiles();
+  $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault())); // PROVISIONAL links go nowhere yet
+  centrePhoto();
+  if (motion) {
+    hero();
+    services();
+    quote();
+    numbers();
+    brands();
+    team();
+    enter($('.brands h2'), 1);
+    enter($('.final'), .25);
+    footerName();
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => location.reload());
+  }
+
+  /* ---------- Menu ---------- */
+  function menu() {
+    const panel = $('#menu'), link = $('.header__menu'), groups = $$('details', panel);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className;
+    button.textContent = link.textContent;
+    button.setAttribute('aria-controls', 'menu');
+    button.setAttribute('aria-expanded', 'false');
+    link.replaceWith(button);
+
+    const set = (open) => {
+      root.style.setProperty('--scrollbar', `${open ? innerWidth - root.clientWidth : 0}px`);
+      root.classList.toggle('menu-open', open);
+      button.setAttribute('aria-expanded', open);
+      button.textContent = open ? '( CLOSE )' : '( MENU )';
+      panel.inert = !open;
+      $('#main').inert = $('.footer').inert = open;
+      if (open) panel.scrollTop = 0; else button.focus({ preventScroll: true });
+    };
+    button.addEventListener('click', () => set(!root.classList.contains('menu-open')));
+    document.addEventListener('click', (e) => {
+      if (root.classList.contains('menu-open') && e.target.closest('.menu a, .header a')) set(false);
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('menu-open')) set(false);
+    });
+
+    // Desktop shows the three groups open side by side, the phone opens one at a time
+    const layout = () => groups.forEach((d, i) => {
+      if (wide.matches) { d.removeAttribute('name'); d.open = true; } else { d.open = i === 0; d.name = 'menu'; }
+      $('summary', d).tabIndex = wide.matches ? -1 : 0;
+    });
+    layout();
+    wide.addEventListener('change', layout);
+  }
+
+  /* ---------- FAQ: one answer open at a time ---------- */
+  function faq() {
+    const items = $$('.faq__item');
+    const slide = (item, open) => {
+      const answer = $('.faq__answer', item);
+      const from = item.open ? answer.offsetHeight : 0;
+      const fade = getComputedStyle(answer).opacity;
+      answer.getAnimations().forEach((a) => a.cancel());
+      item.classList.toggle('is-closing', !open);
+      if (open) item.open = true;
+      const finish = () => { if (!open) { item.open = false; item.classList.remove('is-closing'); } };
+      if (!motion) return finish();
+      answer.animate([{ height: `${from}px`, opacity: from ? fade : 0 }, { height: `${open ? answer.offsetHeight : 0}px`, opacity: open ? 1 : 0 }],
+        { duration: 320, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = finish;
+    };
+    items.forEach((item) => {
+      item.removeAttribute('name');
+      $('summary', item).addEventListener('click', (e) => {
+        e.preventDefault();
+        const open = !item.open || item.classList.contains('is-closing');
+        if (open) items.forEach((other) => { if (other !== item && other.open && !other.classList.contains('is-closing')) slide(other, false); });
+        slide(item, open);
+      });
+    });
+  }
+
+  /* ---------- Our work: on touch, the first tap shows the panel, the second follows the link ---------- */
+  function tiles() {
+    const all = $$('.tile:not(.tile--open)');
+    let touch = false;
+    document.addEventListener('pointerdown', (e) => {
+      touch = e.pointerType !== 'mouse';
+      if (touch) { const here = e.target.closest?.('.tile'); all.forEach((t) => { if (t !== here) t.classList.remove('is-open'); }); }
+    });
+    all.forEach((t) => t.addEventListener('click', (e) => {
+      if (!touch || !e.detail || t.classList.contains('is-open')) return;
+      e.preventDefault();
+      t.classList.add('is-open');
+    }));
+  }
+
+  /* The team photo swipes sideways on a phone and starts in the middle */
+  function centrePhoto() {
+    const frame = $('.team__frame'), photo = $('.team__photo');
+    const centre = () => { frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2; };
+    if (photo.complete) centre(); else photo.addEventListener('load', centre, { once: true });
+    wide.addEventListener('change', centre);
+  }
+
+  /* ---------- Hero ---------- */
+  function hero() {
+    const section = $('.hero'), title = $('h1', section), caret = $('.caret', section);
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      type();
+      section.classList.add('in');
+      lines(section);
+    };
+    Promise.race([document.fonts.load('400 100px Lora', 'Big Ideas'), new Promise((r) => setTimeout(r, 800))]).then(start, start);
+
+    /* The whole headline stays in the page. A clip opens it letter by letter, and the caret follows */
+    function type() {
+      const box = title.getBoundingClientRect(), rest = caret.getBoundingClientRect(), gap = rest.left - box.right;
+      const letters = [], range = document.createRange(), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        for (let i = 0; i < walk.currentNode.length; i++) {
+          range.setStart(walk.currentNode, i);
+          range.setEnd(walk.currentNode, i + 1);
+          const r = range.getBoundingClientRect();
+          if (r.width) letters.push({ right: r.right - box.left, left: r.left - box.left, top: r.top - box.top, bottom: r.bottom - box.top });
+        }
+      }
+      const pad = box.height, last = letters.at(-1), t0 = performance.now() + 450;
+      const show = (n) => {
+        const at = letters[Math.max(n - 1, 0)], x = n ? at.right : letters[0].left;
+        const firstLine = at.top < last.top - 4;
+        const shape = firstLine
+          ? [[-pad, -pad], [x, -pad], [x, at.bottom], [-pad, at.bottom]]
+          : [[-pad, -pad], [box.width + pad, -pad], [box.width + pad, letters[0].top < at.top - 4 ? at.top : -pad], [x, letters[0].top < at.top - 4 ? at.top : -pad], [x, box.height + pad], [-pad, box.height + pad]];
+        title.style.clipPath = `polygon(${shape.map((p) => p.map((v) => `${v.toFixed(1)}px`).join(' ')).join(', ')})`;
+        caret.style.transform = `translate(${(box.left + x + gap - rest.left).toFixed(1)}px, ${(at.top - last.top).toFixed(1)}px)`;
+      };
+      const tick = (now) => {
+        const n = Math.floor(clamp((now - t0) / 1000) * letters.length);
+        if (n < letters.length) { show(n); return requestAnimationFrame(tick); }
+        title.style.clipPath = caret.style.transform = '';
+        caret.classList.add('is-resting');
+      };
+      show(0);
+      requestAnimationFrame(tick);
+    }
+  }
+
+  /* Contour lines: the same drawing as the SVG, on a canvas. It drifts all the time and bends around the pointer */
+  function lines(section) {
+    const svg = $('.contour', section), canvas = $('.hero__lines canvas'), inkCtx = canvas.getContext('2d');
+    const { width: W, height: H } = svg.viewBox.baseVal;
+    const glow = document.createElement('canvas'), glowCtx = glow.getContext('2d');
+    glow.className = 'hero__glow';
+    canvas.after(glow);
+    const paths = $$('path', svg).map((p) => {
+      const token = p.getAttribute('d').match(/[MCLHVZ]|-?[\d.]+(?:e-?\d+)?/gi), steps = [];
+      for (let i = 0, x = 0, y = 0, cmd; i < token.length;) {
+        if (/[A-Z]/i.test(token[i])) cmd = token[i++];
+        if (cmd === 'Z') { steps.push(['Z']); continue; }
+        if (cmd === 'H' || cmd === 'V') { if (cmd === 'H') x = +token[i++]; else y = +token[i++]; steps.push(['L', x, y]); continue; }
+        const n = cmd === 'C' ? 6 : 2, a = token.slice(i, i += n).map(Number);
+        [x, y] = a.slice(-2);
+        steps.push([cmd, ...a]);
+      }
+      let fill = p.getAttribute('fill');
+      const id = fill.match(/#([^)]+)\)/)?.[1], def = id && svg.querySelector(`[id="${id}"]`);
+      if (def) {
+        fill = inkCtx.createLinearGradient(...['x1', 'y1', 'x2', 'y2'].map((k) => +def.getAttribute(k)));
+        $$('stop', def).forEach((s) => fill.addColorStop(+(s.getAttribute('offset') || 0), s.getAttribute('stop-color')));
+      }
+      return { steps, fill };
+    });
+
+    let scale = 1; // canvas pixels per drawing unit
+    const size = () => {
+      const w = canvas.clientWidth, h = w * H / W;
+      const ratio = Math.min(devicePixelRatio, mouse.matches ? 1.5 : 1.25, Math.sqrt(2.6e6 / (w * h)));
+      scale = w * ratio / W;
+      canvas.width = Math.round(W * scale);
+      canvas.height = Math.round(H * scale);
+    };
+    new ResizeObserver(() => requestAnimationFrame(size)).observe(canvas);
+    size();
+
+    const pointer = { x: 0, y: 0, tx: 0, ty: 0, on: 0, want: 0 };
+    if (mouse.matches) {
+      section.addEventListener('pointermove', (e) => {
+        const r = canvas.getBoundingClientRect();
+        pointer.tx = (e.clientX - r.left) * W / r.width;
+        pointer.ty = (e.clientY - r.top) * W / r.width;
+        if (pointer.on < .01) { pointer.x = pointer.tx; pointer.y = pointer.ty; }
+        pointer.want = 1;
+      });
+      section.addEventListener('pointerleave', () => { pointer.want = 0; });
+    }
+
+    /* A second, smaller canvas shows part of the drawing through a gradient mask, stronger */
+    const strong = (x, y, w, h, mask, alpha) => {
+      glow.width = Math.ceil(w * scale); glow.height = Math.ceil(h * scale);
+      glowCtx.drawImage(canvas, -x * scale, -y * scale);
+      glowCtx.globalCompositeOperation = 'destination-in';
+      glowCtx.setTransform(scale, 0, 0, scale, 0, 0);
+      glowCtx.fillStyle = mask;
+      glowCtx.fillRect(0, 0, w, h);
+      const unit = canvas.clientWidth / W;
+      glow.style.cssText = `width:${w * unit}px;height:${h * unit}px;opacity:${alpha.toFixed(3)};transform:translate(${x * unit}px,${y * unit}px)`;
+    };
+    const spot = glowCtx.createRadialGradient(300, 300, 30, 300, 300, 300);
+    spot.addColorStop(0, '#000'); spot.addColorStop(1, 'transparent');
+    const front = glowCtx.createLinearGradient(0, 0, 0, 290);
+    front.addColorStop(0, 'transparent'); front.addColorStop(.17, '#000'); front.addColorStop(1, 'transparent');
+
+    loop(section, (t, step) => {
+      const ease = (rate) => 1 - Math.exp(-rate * step);
+      pointer.x += (pointer.tx - pointer.x) * ease(12);
+      pointer.y += (pointer.ty - pointer.y) * ease(12);
+      pointer.on += (pointer.want - pointer.on) * ease(6);
+      const { x: px, y: py, on } = pointer;
+      const move = (x, y) => {
+        const a = 7 * Math.sin(x / 230 + t * .9) + 5 * Math.cos(y / 170 - t * .7);
+        if (on < .01) return [x + a * .4, y + a];
+        const dx = x - px, dy = y - py, r = Math.hypot(dx, dy) || 1;
+        const push = on * 112 * Math.exp(-r * r / 45000) * (r / (r + 40)) / r;
+        return [x + dx * push + a * .4, y + dy * push + a];
+      };
+      inkCtx.setTransform(1, 0, 0, 1, 0, 0);
+      inkCtx.clearRect(0, 0, canvas.width, canvas.height);
+      inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
+      for (const { steps, fill } of paths) {
+        inkCtx.beginPath();
+        for (const s of steps) {
+          if (s[0] === 'C') inkCtx.bezierCurveTo(...move(s[1], s[2]), ...move(s[3], s[4]), ...move(s[5], s[6]));
+          else if (s[0] === 'Z') inkCtx.closePath();
+          else inkCtx[s[0] === 'M' ? 'moveTo' : 'lineTo'](...move(s[1], s[2]));
+        }
+        inkCtx.fillStyle = fill;
+        inkCtx.fill();
+      }
+      const risen = outCurve(t / 1.5);
+      if (t < 1.5) strong(0, H * (1.05 - 1.1 * risen) - 30, W, 290, front, .5 * (1 - risen * .9));
+      else if (on > .01) strong(px - 300, py - 300, 600, 600, spot, .43 * on);
+      else glow.style.opacity = 0;
+    }, () => (pointer.on > .01 || pointer.want ? 60 : 30));
+  }
+
+  /* ---------- Services ---------- */
+  function services() {
+    const section = $('.services'), items = $$('.service'), nav = $$('.services__nav a');
+    const mark = (now) => {
+      items.forEach((el, i) => { el.classList.toggle('is-on', i === now); el.classList.toggle('is-past', i < now); });
+      nav.forEach((a, i) => (i === Math.max(now, 0) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    };
+    // Desktop: the stage is pinned and the scroll picks the service. It is a normal scroll, nothing is held back
+    const step = () => (section.offsetHeight - innerHeight) / items.length;
+    const go = (i) => scrollTo({ top: section.getBoundingClientRect().top + scrollY + step() * (i + .3), behavior: 'instant' });
+    let now = -2;
+    const read = () => {
+      if (!wide.matches) return;
+      const top = section.getBoundingClientRect().top;
+      const next = top > innerHeight * .6 ? -1 : clamp(Math.floor(-top / step()), 0, items.length - 1);
+      if (next !== now) mark(now = next);
+    };
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', read);
+
+    document.addEventListener('click', (e) => {
+      const i = wide.matches ? items.findIndex((el) => `#${el.id}` === e.target.closest('a')?.getAttribute('href')) : -1;
+      if (i < 0) return;
+      e.preventDefault();
+      history.replaceState(null, '', `#${items[i].id}`);
+      go(i);
+    });
+    items.forEach((el, i) => el.addEventListener('focusin', () => { if (!wide.matches) el.classList.add('is-on'); else if (i !== now) go(i); }));
+    addEventListener('load', () => { const i = items.findIndex((el) => `#${el.id}` === location.hash); if (wide.matches && i >= 0) go(i); });
+
+    // Phone and tablet: each card is dealt when its photo reaches the middle of the screen
+    const deal = new IntersectionObserver((list) => list.forEach((e) => {
+      if (wide.matches || !(e.isIntersecting || e.boundingClientRect.bottom < 0)) return;
+      e.target.parentElement.classList.add('is-on');
+    }), { rootMargin: '0px 0px -45%' });
+    const mode = () => {
+      now = -2;
+      items.forEach((el) => { el.classList.remove('is-on', 'is-past'); deal.unobserve($('.service__media', el)); if (!wide.matches) deal.observe($('.service__media', el)); });
+      read();
+    };
+    wide.addEventListener('change', mode);
+    mode();
+  }
+
+  /* ---------- Quote: words light up as the visitor scrolls ---------- */
+  function quote() {
+    const text = $('.quote blockquote'), author = $('.quote figcaption');
+    text.innerHTML = text.textContent.trim().split(/\s+/).map((w) => `<span>${w}</span>`).join(' ');
+    const words = $$('span', text);
+    const read = () => {
+      const r = text.getBoundingClientRect();
+      if (r.top > innerHeight * 1.2 && words[0].style.opacity) return;
+      const reach = clamp((innerHeight * .85 - r.top) / (innerHeight * .35 + r.height / 2)) * (words.length + 4);
+      words.forEach((w, i) => { w.style.opacity = (.26 + .74 * clamp((reach - i) / 4)).toFixed(2); });
+      author.style.opacity = clamp((reach - words.length) / 4).toFixed(2);
+    };
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', read);
+    read();
+  }
+
+  /* ---------- Numbers: digits roll like a counter. Screen readers get the plain value ---------- */
+  function numbers() {
+    $$('.stat__number').forEach((el, n) => {
+      let k = 0;
+      const value = el.textContent;
+      const digits = [...value].map((c) => {
+        if (!/\d/.test(c)) return c;
+        const reel = [...Array(10).keys(), ...Array(+c + 1).keys()];
+        return `<span class="digit"><b>${c}</b><span class="reel" style="--to:${(-100 * (reel.length - 1) / reel.length).toFixed(3)}%;--wait:${n * 120 + k++ * 70}ms">${reel.map((d) => `<span>${d}</span>`).join('')}</span></span>`;
+      }).join('');
+      el.innerHTML = `<span class="sr-only">${value}</span><span aria-hidden="true">${digits}</span>`;
+    });
+    enter($('.stats'), .35);
+    enter($('.numbers h2'), 1);
+  }
+
+  /* ---------- Brands: bubbles rise once, float, and move away from the pointer ---------- */
+  function brands() {
+    const area = $('.bubbles'), pushes = $$('.bubble__push', area).map((el) => ({ el, x: 0, y: 0 }));
+    enter(area, .33);
+    let at = null;
+    if (mouse.matches) {
+      area.parentElement.addEventListener('pointermove', (e) => { at = e; });
+      area.parentElement.addEventListener('pointerleave', () => { at = null; });
+    }
+    loop(area, (t, step) => {
+      if (!at && pushes.every((p) => !p.x && !p.y)) return;
+      const box = area.getBoundingClientRect(), k = 1 - Math.exp(-9 * step), unit = box.width / 1920;
+      pushes.forEach((p) => {
+        const li = p.el.parentElement, r = li.offsetWidth / 2;
+        let tx = 0, ty = 0;
+        if (at) {
+          const dx = box.left + li.offsetLeft + r - at.clientX, dy = box.top + li.offsetTop + r - at.clientY, d = Math.hypot(dx, dy) || 1;
+          const push = 46 * unit * Math.exp(-((d / (r + 110 * unit)) ** 2));
+          tx = dx / d * push; ty = dy / d * push;
+        }
+        p.x += (tx - p.x) * k; p.y += (ty - p.y) * k;
+        if (!at && Math.hypot(p.x, p.y) < .05) p.x = p.y = 0;
+        p.el.style.transform = p.x || p.y ? `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)` : '';
+      });
+    });
+  }
+
+  /* ---------- Team: the three waves are drawn by the CSS, then keep moving ---------- */
+  function team() {
+    const section = $('.team'), waves = $$('.team__waves path');
+    const points = waves[0].getAttribute('d').match(/-?[\d.]+/g).map(Number);
+    let since = 0;
+    enter(section, .3);
+    loop(section, (t, step) => {
+      if (!section.classList.contains('in')) return;
+      since += step;
+      const height = 9 * clamp(since / 1.2);
+      waves.forEach((path, i) => {
+        const p = points.map((v, k) => (k % 2 ? (v + height * Math.sin(points[k - 1] / 170 + since * 1.14 + i * .9)).toFixed(1) : v));
+        path.setAttribute('d', `M${p[0]} ${p[1]}C${p.slice(2).join(' ')}`);
+      });
+    }, () => 30);
+  }
+
+  function footerName() {
+    const name = $('.footer__name'), word = $('span', name);
+    enter(name, .35, () => word.style.setProperty('--w', `${word.offsetWidth}px`));
+  }
+})();
+} catch (error) {
+  document.documentElement.classList.remove('js', 'motion');
+  throw error;
+}
