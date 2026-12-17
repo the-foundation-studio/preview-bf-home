@@ -9,11 +9,11 @@
   <meta name="theme-color" content="#f4f5f6">
   <script>
     /* "js" turns on the interactive layout, "motion" the entrances, "grain" the film grain (experiment, ?grain=0 turns it off). Without them the page is complete and still. */
-    (function (d) { d.className = 'js motion' + (/[?&]grain=0\b/.test(location.search) ? '' : ' grain'); })(document.documentElement);
+    (function (d) { d.className = 'js' + ' motion' + (/[?&]grain=0\b/.test(location.search) ? '' : ' grain'); })(document.documentElement);
   </script>
   <link rel="preload" href="assets/fonts/lora-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=3">
-  <script src="main.js?v=3" defer onerror="document.documentElement.className=''"></script>
+  <link rel="stylesheet" href="styles.css?v=1797527104">
+  <script src="main.js?v=1797527104" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -56,18 +56,18 @@
         <ul>
           <li><a href="#team">About Us</a></li>
           <li><a href="#work">Our Work</a></li>
-          <li><a href="#">Blog</a></li>
-          <li><a href="#">Careers</a></li>
+          <li><a href="#" data-x="link">Blog</a></li>
+          <li><a href="#" data-x="link">Careers</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </details>
       <details name="menu">
         <summary>Resources<svg class="menu__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
         <ul>
-          <li><a href="#">Case Studies</a></li>
-          <li><a href="#">Free Guides</a></li>
-          <li><a href="#">Marketing Playbook</a></li>
-          <li><a href="#">Brand Audit</a></li>
+          <li><a href="#" data-x="link">Case Studies</a></li>
+          <li><a href="#" data-x="link">Free Guides</a></li>
+          <li><a href="#" data-x="link">Marketing Playbook</a></li>
+          <li><a href="#" data-x="link">Brand Audit</a></li>
         </ul>
       </details>
     </div>
@@ -105,7 +105,7 @@
           <div class="service__media">
             <img src="assets/img/service-web-design.webp" srcset="assets/img/service-web-design-720.webp 720w, assets/img/service-web-design.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" fetchpriority="low" decoding="async">
           </div>
-          <a class="card" href="#work">
+          <a class="card" href="#work" data-x="project">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
             <span class="arrow" aria-hidden="true"></span>
@@ -120,7 +120,7 @@
           <div class="service__media">
             <img src="assets/img/service-social.webp" srcset="assets/img/service-social-720.webp 720w, assets/img/service-social.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          <a class="card" href="#work">
+          <a class="card" href="#work" data-x="project">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
             <span class="arrow" aria-hidden="true"></span>
@@ -135,7 +135,7 @@
           <div class="service__media">
             <img src="assets/img/service-seo.webp" srcset="assets/img/service-seo-720.webp 720w, assets/img/service-seo.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          <a class="card" href="#work">
+          <a class="card" href="#work" data-x="project">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
             <span class="arrow" aria-hidden="true"></span>
@@ -150,7 +150,7 @@
           <div class="service__media">
             <img src="assets/img/service-ppc.webp" srcset="assets/img/service-ppc-720.webp 720w, assets/img/service-ppc.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          <a class="card" href="#work">
+          <a class="card" href="#work" data-x="project">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
             <span class="arrow" aria-hidden="true"></span>
@@ -165,7 +165,7 @@
           <div class="service__media">
             <img src="assets/img/service-brand.webp" srcset="assets/img/service-brand-720.webp 720w, assets/img/service-brand.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          <a class="card" href="#work">
+          <a class="card" href="#work" data-x="project">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
             <span class="arrow" aria-hidden="true"></span>
@@ -185,11 +185,11 @@
       <section class="work" id="work" aria-labelledby="work-title">
         <div class="work__head">
           <h2 id="work-title">Our Work.</h2>
-          <a class="btn btn--outline" href="#work">View All</a>
+          <a class="btn btn--outline" href="#work" data-x="link">View All</a>
         </div>
         <ul class="work__grid">
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-1.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -204,7 +204,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-2.webp" width="390" height="391" alt="" loading="lazy" decoding="async" style="object-position:100% 50%">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -219,7 +219,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-3.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -234,8 +234,8 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
-            <img src="assets/img/project-6.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
+          <a class="tile" href="#work" data-x="project">
+            <img src="assets/img/project-6.webp" width="390" height="391" alt="" loading="lazy" decoding="async" data-x="image">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
               <span class="tile__title">Website Design Dallas</span>
@@ -249,7 +249,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-5.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -264,7 +264,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-6.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -279,7 +279,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-7.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -294,7 +294,7 @@
           </a>
         </li>
         <li>
-          <a class="tile" href="#work">
+          <a class="tile" href="#work" data-x="project">
             <img src="assets/img/project-8.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
@@ -314,7 +314,7 @@
       <section class="brands" aria-labelledby="brands-title">
         <h2 id="brands-title">Every Brand Is <span class="marked">Different.<img class="stroke" src="assets/svg/stroke-different.svg" alt=""></span> <br>We Treat It That Way.</h2>
         <p>From startups to established brands, we help our clients grow with confidence, clarity, and purpose.</p>
-        <ul class="bubbles">
+        <ul class="bubbles" data-x="clients">
           <li style="--x:156.1;--y:4.5;--d:231.7;--px:16;--py:0;--pd:100;--i:9"><span class="bubble__push"><span class="bubble__float"><img src="assets/svg/logo-starbucks.svg" width="232" height="232" alt="Starbucks" loading="lazy"></span></span></li>
           <li style="--x:378.8;--y:101.6;--d:231.7;--px:24;--py:116;--pd:92;--i:3"><span class="bubble__push"><span class="bubble__float"><img src="assets/svg/logo-airbnb.svg" width="232" height="232" alt="Airbnb" loading="lazy"></span></span></li>
           <li style="--x:135;--y:239.3;--d:189.6;--px:12;--py:228;--pd:78;--i:8"><span class="bubble__push"><span class="bubble__float"><img src="assets/svg/logo-burger-king.svg" width="190" height="190" alt="Burger King" loading="lazy"></span></span></li>
@@ -331,7 +331,7 @@
 
     <section class="quote" aria-label="Client quote">
       <img class="quote__mark" src="assets/svg/quote.svg" width="50" height="44" alt="">
-      <figure>
+      <figure data-x="quote">
         <blockquote>When our legacy brand needed to pivot with purpose, Big Fish Consulting acted as our strategic sounding board. They completely avoid cookie-cutter approaches, helping us make confident moves with less guesswork and more clarity. They truly proved that collaboration comes first</blockquote>
         <figcaption>Global VP of Marketing, Ford Motor Company.</figcaption>
       </figure>
@@ -339,11 +339,11 @@
 
     <section class="numbers" aria-labelledby="numbers-title">
       <div class="numbers__text">
-        <h2 id="numbers-title">Our 18 years of <br><span class="marked">achievements<img class="stroke" src="assets/svg/stroke-achievements.svg" alt=""></span></h2>
+        <h2 id="numbers-title" data-x="years">Our 18 years of <br><span class="marked">achievements<img class="stroke" src="assets/svg/stroke-achievements.svg" alt=""></span></h2>
         <p>With our super powers we have reached this</p>
         <a class="btn btn--yellow" href="#contact">Connect With Us</a>
       </div>
-      <dl class="stats">
+      <dl class="stats" data-x="numbers">
           <div class="stat">
             <dt>Lorem ipsum stats</dt>
             <dd><img src="assets/svg/stat-1.svg" alt="" width="70" height="70"><span class="stat__number">10,000+</span></dd>
@@ -381,7 +381,7 @@
 
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Frequently Asked Questions</h2>
-      <div class="faq__list">
+      <div class="faq__list" data-x="faq">
         <details class="faq__item" name="faq" open>
           <summary><span class="faq__fill" aria-hidden="true"></span><span class="faq__question">Deadlights jack lad schooner scallywag dance the hempen?</span><svg class="faq__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
           <div class="faq__answer"><p>Scuttle parrel provost Sail ho shrouds spirits boom mizzenmast yardarm. Pinnace holystone mizzenmast quarter crow's nest nipperkin grog yardarm hempen halter furl. Swab barque interloper chantey doubloon starboard grog black jack gangway.</p></div>
@@ -413,7 +413,7 @@
         <h2 id="final-title"><span class="line"><span>Let's Make Something</span></span> <span class="line"><span>Great Together.</span></span></h2>
         <p class="final__text">Big ideas start with small conversations. Tell us a little about your goals, and we'll show you how we can help.</p>
         <a class="btn btn--yellow" href="mailto:help@bigfishdallas.com">Connect With Us</a>
-        <ul class="final__notes">
+        <ul class="final__notes" data-x="promises">
           <li><svg viewBox="0 0 19.93 19.93" aria-hidden="true"><use href="#i-check"/></svg>Free consultation</li>
           <li><svg viewBox="0 0 19.93 19.93" aria-hidden="true"><use href="#i-clock"/></svg>2-week kickoff</li>
           <li><svg viewBox="0 0 19.93 19.93" aria-hidden="true"><use href="#i-shield"/></svg>No lock-in</li>
@@ -423,7 +423,7 @@
 
     <section class="awards" aria-labelledby="awards-title">
       <h2 class="sr-only" id="awards-title">Awards</h2>
-      <ul>
+      <ul data-x="awards">
         <li style="--w:241"><img src="assets/img/award-1.webp" width="241" height="254" alt="Web Excellence Awards: Excellence Award" loading="lazy" decoding="async"></li>
         <li style="--w:166"><img src="assets/img/award-2.webp" width="166" height="196" alt="Hermes Creative Awards 2022: Platinum Winner" loading="lazy" decoding="async"></li>
         <li style="--w:163"><img src="assets/img/award-3.webp" width="163" height="196" alt="Hermes Creative Awards 2022: Gold Winner" loading="lazy" decoding="async"></li>
@@ -440,9 +440,9 @@
         <img src="assets/img/logo-footer.webp" width="152" height="70" alt="Big Fish Consulting" loading="lazy">
         <p>Consulting &amp; marketing under the same roof. Part marketing team, part strategic sounding board — helping brands grow with more clarity and less guesswork.</p>
         <ul class="footer__social">
-          <li><a href="#" aria-label="Facebook"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
-          <li><a href="#" aria-label="Instagram"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
-          <li><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-linkedin"/></svg></a></li>
+          <li><a href="#" data-x="link" aria-label="Facebook"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
+          <li><a href="#" data-x="link" aria-label="Instagram"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
+          <li><a href="#" data-x="link" aria-label="LinkedIn"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-linkedin"/></svg></a></li>
         </ul>
       </div>
         <div class="footer__col">
@@ -460,33 +460,33 @@
           <ul>
             <li><a href="#team"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>About Us</a></li>
             <li><a href="#work"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Our Work</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Blog</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Careers</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Blog</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Careers</a></li>
             <li><a href="#contact"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Contact</a></li>
           </ul>
         </div>
         <div class="footer__col">
           <h3>Resources</h3>
           <ul>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Case Studies</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Free Guides</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Marketing Playbook</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Brand Audit</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Case Studies</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Free Guides</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Marketing Playbook</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-chevron-right"/></svg>Brand Audit</a></li>
           </ul>
         </div>
         <div class="footer__col">
           <h3>Get in touch</h3>
           <ul>
             <li><a href="mailto:help@bigfishdallas.com"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-mail"/></svg>help@<wbr>bigfishdallas.com</a></li>
-            <li><a href="#"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-pin"/></svg>Dallas, Texas</a></li>
+            <li><a href="#" data-x="link"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-pin"/></svg>Dallas, Texas</a></li>
             <li><a href="#contact"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-send"/></svg>Request a Free Quote</a></li>
           </ul>
         </div>
     </div>
     <div class="footer__legal">
       <small>© 2026 Big Fish Consulting. All rights reserved.</small>
-      <a href="#">Privacy Policy</a>
-      <a href="#">Terms of Service</a>
+      <a href="#" data-x="link">Privacy Policy</a>
+      <a href="#" data-x="link">Terms of Service</a>
     </div>
     <div class="footer__name" aria-hidden="true"><span>BIG FISH</span></div>
   </footer>

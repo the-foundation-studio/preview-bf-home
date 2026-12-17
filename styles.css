@@ -575,5 +575,11 @@ main { overflow-x: clip; }
   .motion .badge { transform: translateX(calc(330 * var(--u))) rotate(181deg); }
 }
 
-.grain body::after { content: ""; position: fixed; inset: -64px; z-index: 2147483647; pointer-events: none; background: url(assets/img/grain.webp); opacity: var(--grain, .045); }
+.grain body::after { content: ""; position: fixed; inset: -64px; z-index: 2147483647; pointer-events: none; background: url(assets/img/grain.webp); opacity: var(--grain, .035); }
+@media (max-width: 767.98px) { .grain body::after { opacity: var(--grain, .025); } }
 
+
+
+html:not(.motion) .caret { display: none; }
+
+.tile > img[data-x] { scale: 1.25; }
