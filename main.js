@@ -73,41 +73,86 @@ try {
     footerName();
   }
 
-  /* ---------- Menu ---------- */
+  /* ---------- Menu v2: full-screen tide ----------
+     Open: a sky wave and a navy wave rise from the bottom, then the links come up line by line.
+     Close: the content fades, the waves drain back down. Without "motion" it simply appears.
+     Review switches: ?open (opens at load, no animation), ?hover=0..4 (preview of that service), ?group=0|1 (phone accordion) */
   function menu() {
-    const panel = $('#menu'), link = $('.header__menu'), groups = $$('details', panel);
+    const panel = $('#menu'), link = $('.header__menu');
+    const groups = $$('.fm__group', panel), big = $$('.fm__big a', panel), list = $('.fm__big', panel);
+    const shots = $$('.fm__shot', panel), caps = $$('.fm__cap', panel);
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = link.className;
-    button.textContent = link.textContent;
+    button.className = link.className + ' fm-toggle';
     button.setAttribute('aria-controls', 'menu');
     button.setAttribute('aria-expanded', 'false');
+    button.innerHTML = '<span class="fm-roll" aria-hidden="true"><span>( MENU )</span><span>( CLOSE )</span></span><span class="sr-only">Menu</span>';
     link.replaceWith(button);
 
-    const set = (open) => {
+    let timer = 0;
+    const set = (open, instant = false) => {
+      clearTimeout(timer);
       root.style.setProperty('--scrollbar', `${open ? innerWidth - root.clientWidth : 0}px`);
+      root.classList.toggle('menu-instant', instant);
       root.classList.toggle('menu-open', open);
+      // Keeps the panel on screen while the waves drain
+      root.classList.toggle('menu-closing', !open && motion && !instant);
+      if (!open) timer = setTimeout(() => root.classList.remove('menu-closing'), 720);
       button.setAttribute('aria-expanded', open);
-      button.textContent = open ? '( CLOSE )' : '( MENU )';
+      $('.sr-only', button).textContent = open ? 'Close menu' : 'Menu';
       panel.inert = !open;
       $('#main').inert = $('.footer').inert = open;
-      if (open) panel.scrollTop = 0; else button.focus({ preventScroll: true });
+      if (open) panel.scrollTop = 0; else if (!instant) button.focus({ preventScroll: true });
     };
     button.addEventListener('click', () => set(!root.classList.contains('menu-open')));
     document.addEventListener('click', (e) => {
-      if (root.classList.contains('menu-open') && e.target.closest('.menu a, .header a')) set(false);
+      if (root.classList.contains('menu-open') && e.target.closest('.fm a, .header a')) set(false);
     }, true);
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && root.classList.contains('menu-open')) set(false);
     });
 
-    // Desktop shows the three groups open side by side, the phone opens one at a time
-    const layout = () => groups.forEach((d, i) => {
-      if (wide.matches) { d.removeAttribute('name'); d.open = true; } else { d.open = i === 0; d.name = 'menu'; }
-      $('summary', d).tabIndex = wide.matches ? -1 : 0;
+    // Service preview: the hovered or focused service wipes in over the last one and stays
+    let now = 0;
+    const show = (i) => {
+      if (i === now) return;
+      shots.forEach((s, k) => { s.classList.toggle('was-on', k === now); s.classList.toggle('is-on', k === i); });
+      caps.forEach((c, k) => c.classList.toggle('is-on', k === i));
+      big.forEach((a, k) => a.classList.toggle('is-on', k === i));
+      now = i;
+    };
+    big.forEach((a, i) => {
+      a.addEventListener('pointerenter', () => { if (mouse.matches) show(i); });
+      a.addEventListener('focus', () => show(i));
+    });
+    // The other services dim only while the pointer is on the list
+    list.addEventListener('pointerenter', () => { if (mouse.matches) list.classList.add('is-pointing'); });
+    list.addEventListener('pointerleave', () => list.classList.remove('is-pointing'));
+
+    // Tablet and desktop show both groups open, the phone opens one at a time and starts closed
+    const roomy = matchMedia('(min-width: 640px)');
+    const layout = () => groups.forEach((d) => {
+      if (roomy.matches) { d.removeAttribute('name'); d.open = true; } else { d.open = false; d.name = 'fm'; }
+      $('summary', d).tabIndex = roomy.matches ? -1 : 0;
     });
     layout();
-    wide.addEventListener('change', layout);
+    roomy.addEventListener('change', layout);
+
+    const q = new URLSearchParams(location.search);
+    if (q.has('open')) set(true, true);
+    if (q.has('hover')) { show(+q.get('hover')); list.classList.add('is-pointing'); big[now].classList.add('is-forced'); }
+    if (q.has('group') && !roomy.matches) groups[+q.get('group')].open = true;
+    // ?scrub=ms freezes the opening at that moment; add &close to freeze the closing instead (review prints only)
+    if (q.has('scrub')) {
+      // Reading a style forces the change through, so the transitions start at once (no frame wait, steady in headless prints)
+      const t = +q.get('scrub'), flush = () => getComputedStyle(panel).opacity;
+      if (q.has('close')) { set(true, true); flush(); root.classList.remove('menu-instant'); flush(); set(false); button.blur(); } // a frozen close has no real click, so it shows the mouse look (no focus ring)
+      else set(true);
+      flush();
+      $$('.fm, .fm *, .header, .header *').forEach((el) => getComputedStyle(el).opacity);
+      clearTimeout(timer);
+      document.getAnimations().forEach((a) => { a.pause(); a.currentTime = t; });
+    }
   }
 
   /* ---------- FAQ: one answer open at a time ---------- */

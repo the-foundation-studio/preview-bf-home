@@ -12,8 +12,8 @@
     (function (d) { d.className = 'js' + ' motion' + (/[?&]grain=0\b/.test(location.search) ? '' : ' grain'); })(document.documentElement);
   </script>
   <link rel="preload" href="assets/fonts/lora-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=1797531400">
-  <script src="main.js?v=1797531400" defer onerror="document.documentElement.className=''"></script>
+  <link rel="stylesheet" href="styles.css?v=1797533397">
+  <script src="main.js?v=1797533397" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -39,41 +39,68 @@
     <a class="header__talk" href="#contact">( LET'S TALK <img src="assets/svg/chevron-nav.svg" width="33" height="33" alt=""> )</a>
   </header>
 
-  <nav class="menu" id="menu" aria-label="Main" inert>
-    <div class="menu__groups">
-      <details name="menu" open>
-        <summary>Services<svg class="menu__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-        <ul>
-          <li><a href="#service-web-design">Web Design</a></li>
-          <li><a href="#service-social">Social Media</a></li>
-          <li><a href="#service-seo">SEO &amp; AEO</a></li>
-          <li><a href="#service-ppc">PPC Management</a></li>
-          <li><a href="#service-brand">Brand Strategy</a></li>
+  <nav class="fm" id="menu" aria-label="Main" inert>
+    <div class="fm__tide" aria-hidden="true"><i class="fm__wave fm__wave--sky"></i><i class="fm__wave fm__wave--navy"></i></div>
+    <div class="fm__body">
+      <div class="fm__services">
+        <p class="fm__label" id="fm-services">Services</p>
+        <ul class="fm__big" aria-labelledby="fm-services">
+          <li style="--i:0"><a href="#service-web-design"><span class="fm__line"><span>Web Design</span></span><img class="fm__stroke" src="assets/svg/stroke-menu.svg" alt=""><svg class="fm__arrow" viewBox="0 0 39 39" aria-hidden="true"><path d="M32.6 19.6H6.5M21.2 32.1 31.9 21.3a2.5 2.5 0 0 0 0-3.5L21.2 7.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a></li>
+          <li style="--i:1"><a href="#service-social"><span class="fm__line"><span>Social Media</span></span><img class="fm__stroke" src="assets/svg/stroke-menu.svg" alt=""><svg class="fm__arrow" viewBox="0 0 39 39" aria-hidden="true"><path d="M32.6 19.6H6.5M21.2 32.1 31.9 21.3a2.5 2.5 0 0 0 0-3.5L21.2 7.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a></li>
+          <li style="--i:2"><a href="#service-seo"><span class="fm__line"><span>SEO &amp; AEO</span></span><img class="fm__stroke" src="assets/svg/stroke-menu.svg" alt=""><svg class="fm__arrow" viewBox="0 0 39 39" aria-hidden="true"><path d="M32.6 19.6H6.5M21.2 32.1 31.9 21.3a2.5 2.5 0 0 0 0-3.5L21.2 7.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a></li>
+          <li style="--i:3"><a href="#service-ppc"><span class="fm__line"><span>PPC Management</span></span><img class="fm__stroke" src="assets/svg/stroke-menu.svg" alt=""><svg class="fm__arrow" viewBox="0 0 39 39" aria-hidden="true"><path d="M32.6 19.6H6.5M21.2 32.1 31.9 21.3a2.5 2.5 0 0 0 0-3.5L21.2 7.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a></li>
+          <li style="--i:4"><a href="#service-brand"><span class="fm__line"><span>Brand Strategy</span></span><img class="fm__stroke" src="assets/svg/stroke-menu.svg" alt=""><svg class="fm__arrow" viewBox="0 0 39 39" aria-hidden="true"><path d="M32.6 19.6H6.5M21.2 32.1 31.9 21.3a2.5 2.5 0 0 0 0-3.5L21.2 7.1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a></li>
         </ul>
-      </details>
-      <details name="menu">
-        <summary>Company<svg class="menu__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-        <ul>
-          <li><a href="#team">About Us</a></li>
-          <li><a href="#work">Our Work</a></li>
-          <li><a href="#" data-x="link">Blog</a></li>
-          <li><a href="#" data-x="link">Careers</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-      </details>
-      <details name="menu">
-        <summary>Resources<svg class="menu__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
-        <ul>
-          <li><a href="#" data-x="link">Case Studies</a></li>
-          <li><a href="#" data-x="link">Free Guides</a></li>
-          <li><a href="#" data-x="link">Marketing Playbook</a></li>
-          <li><a href="#" data-x="link">Brand Audit</a></li>
-        </ul>
-      </details>
+      </div>
+      <div class="fm__aside">
+        <figure class="fm__preview" aria-hidden="true">
+          <div class="fm__shots">
+            <img class="fm__shot is-on" src="assets/img/service-web-design-720.webp" width="720" height="720" alt="" decoding="async">
+            <img class="fm__shot" src="assets/img/service-social-720.webp" width="720" height="720" alt="" decoding="async">
+            <img class="fm__shot" src="assets/img/service-seo-720.webp" width="720" height="720" alt="" decoding="async">
+            <img class="fm__shot" src="assets/img/service-ppc-720.webp" width="720" height="720" alt="" decoding="async">
+            <img class="fm__shot" src="assets/img/service-brand-720.webp" width="720" height="720" alt="" decoding="async">
+          </div>
+          <figcaption>
+            <span class="fm__cap is-on">Your website is your digital handshake, and first impressions matter.</span>
+            <span class="fm__cap">A strong social presence builds recognition, strengthens trust, and gives people a real reason to pay attention.</span>
+            <span class="fm__cap">Visibility doesn’t happen by accident.</span>
+            <span class="fm__cap">We build paid media strategies that are focused, intentional, and tied to real business goals, not vanity metrics.</span>
+            <span class="fm__cap">A strong brand knows who it is and doesn’t leave people guessing.</span>
+          </figcaption>
+        </figure>
+        <div class="fm__more">
+          <details class="fm__group" open>
+            <summary>Company<svg class="fm__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <ul>
+              <li><a href="#team">About Us</a></li>
+              <li><a href="#work">Our Work</a></li>
+              <li><a href="#" data-x="link">Blog</a></li>
+              <li><a href="#" data-x="link">Careers</a></li>
+              <li><a href="#contact">Contact</a></li>
+            </ul>
+          </details>
+          <details class="fm__group" open>
+            <summary>Resources<svg class="fm__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
+            <ul>
+              <li><a href="#" data-x="link">Case Studies</a></li>
+              <li><a href="#" data-x="link">Free Guides</a></li>
+              <li><a href="#" data-x="link">Marketing Playbook</a></li>
+              <li><a href="#" data-x="link">Brand Audit</a></li>
+            </ul>
+          </details>
+        </div>
+      </div>
     </div>
-    <div class="menu__foot">
+    <div class="fm__foot">
       <a class="btn btn--yellow" href="#contact">Connect With Us</a>
-      <a class="menu__mail" href="mailto:help@bigfishdallas.com">help@bigfishdallas.com</a>
+      <a class="fm__mail" href="mailto:help@bigfishdallas.com"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-mail"/></svg>help@bigfishdallas.com</a>
+      <span class="fm__place"><svg viewBox="0 0 14 14" aria-hidden="true"><use href="#i-pin"/></svg>Dallas, Texas</span>
+      <ul class="fm__social">
+        <li><a href="#" data-x="link" aria-label="Facebook"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-facebook"/></svg></a></li>
+        <li><a href="#" data-x="link" aria-label="Instagram"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-instagram"/></svg></a></li>
+        <li><a href="#" data-x="link" aria-label="LinkedIn"><svg viewBox="0 0 18 18" aria-hidden="true"><use href="#i-linkedin"/></svg></a></li>
+      </ul>
     </div>
   </nav>
 
