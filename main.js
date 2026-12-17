@@ -481,9 +481,9 @@ try {
     });
   }
 
-  /* ---------- Stat icons: on every hover each piece moves on its own; together they make one gesture per icon.
-     Every piece leaves its place and comes back to it, so the icon ends exactly as drawn.
-     Touch has no hover: the four play once, one after another, when the numbers come in, and again on a tap ---------- */
+  /* ---------- Stat icons: each piece moves on its own and the four icons play in a continuous loop, on every screen.
+     Every piece leaves its place and comes back to it inside one cycle, so the loop restarts exactly as drawn.
+     The loop starts when the numbers come in and rests while the section is off screen or the tab is hidden ---------- */
   function icons() {
     // Per piece, in the order of the pieces in the icon: transform at the peak, the small overshoot, delay in ms, and the end (when not the start)
     const moves = [
@@ -493,26 +493,38 @@ try {
       [['rotate(45deg) scale(.7)', 'rotate(90deg) scale(1.04)', 0, 'rotate(90deg)'], ['rotate(45deg) scale(.7)', 'rotate(90deg) scale(1.04)', 80, 'rotate(90deg)'],
         ['scaleX(.15)', 'scaleX(1.05)', 130], ['scaleX(.15)', 'scaleX(1.05)', 180], ['scaleX(.15)', 'scaleX(1.05)', 230], ['scaleX(.15)', 'scaleX(1.05)', 280]],
     ];
-    const stats = $$('.stat').map((el, n) => ({ el, pieces: $$('.stat__icon .p', el), moves: moves[n] || [], busy: false }));
-    const play = (s, wait = 0) => {
-      if (s.busy) return; // a new hover during the gesture lets it finish, so nothing jumps
-      s.busy = true;
-      const runs = s.pieces.map((p, k) => {
-        const [peak, over, delay, end = 'none'] = s.moves[k] || ['none', 'none', 0];
-        return p.animate([
-          { transform: 'none', easing: 'cubic-bezier(.3, 0, .2, 1)' },
-          { transform: peak, offset: .4, easing: 'cubic-bezier(.45, 0, .25, 1)' },
-          { transform: over, offset: .74, easing: 'ease-in-out' },
-          { transform: end },
-        ], { duration: 780, delay: wait + delay });
-      });
-      Promise.allSettled(runs.map((a) => a.finished)).then(() => { s.busy = false; });
+    // One cycle: the gesture takes 780 ms per piece, the icons follow each other 160 ms apart, then everything rests until the cycle ends
+    const GESTURE = 780, NEXT = 160, CYCLE = 2600;
+    const section = $('.stats'), runs = [];
+    $$('.stat', section).forEach((el, n) => $$('.stat__icon .p', el).forEach((p, k) => {
+      const [peak, over, delay, end = 'none'] = moves[n]?.[k] || ['none', 'none', 0];
+      const a = (n * NEXT + delay) / CYCLE, b = a + GESTURE / CYCLE, at = (x) => a + (b - a) * x;
+      const frames = [
+        { offset: a, transform: 'none', easing: 'cubic-bezier(.3, 0, .2, 1)' },
+        { offset: at(.4), transform: peak, easing: 'cubic-bezier(.45, 0, .25, 1)' },
+        { offset: at(.74), transform: over, easing: 'ease-in-out' },
+        { offset: b, transform: end },
+        { offset: 1, transform: end }, // a square turned 90° looks as drawn, so the jump back to 0° at the restart is invisible
+      ];
+      if (a > 0) frames.unshift({ offset: 0, transform: 'none' });
+      const run = p.animate(frames, { duration: CYCLE, iterations: Infinity });
+      run.pause();
+      runs.push(run);
+    }));
+    if (!runs.length) return;
+    let started = false, seen = false;
+    const update = () => {
+      const go = started && seen && !document.hidden;
+      if (go === (runs[0].playState === 'running')) return;
+      const t = runs[0].currentTime; // every piece shares one clock, so the icons never drift apart
+      runs.forEach((r) => { r.currentTime = t; go ? r.play() : r.pause(); });
     };
-    stats.forEach((s) => {
-      s.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(s); });
-      s.el.addEventListener('click', () => { if (!mouse.matches) play(s); });
-    });
-    if (!mouse.matches) enter($('.stats'), .35, () => stats.forEach((s, n) => play(s, 350 + n * 160)));
+    const look = () => { const r = section.getBoundingClientRect(); seen = r.bottom > 0 && r.top < innerHeight; update(); };
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; update(); }).observe(section);
+    let pending = 0; // WebKit can miss an observer call on a fast scroll, so the scroll checks too
+    addEventListener('scroll', () => { if (!pending) pending = requestAnimationFrame(() => { pending = 0; look(); }); }, { passive: true });
+    document.addEventListener('visibilitychange', update);
+    enter(section, .35, () => setTimeout(() => { started = true; update(); }, 350));
   }
 
   /* ---------- Brands: bubbles rise once, float, and move away from the pointer ---------- */
