@@ -1,3 +1,5 @@
+/* Big Fish Consulting, home v2. No libraries.
+   The page is complete without this file. If anything here fails, the classes that hide content are removed. */
 try {
 (() => {
   const root = document.documentElement;
@@ -29,21 +31,33 @@ try {
     document.addEventListener('visibilitychange', update);
   }
 
-  /* Adds .in once, when that share of el is on screen, or when the visitor is already past it */
+  /* Adds .in once, when that share of el is on screen, or when the visitor is already past it.
+     A fast fling can jump over an element between two observer checks, so the scroll also checks the waiting ones */
+  const waiting = new Set();
+  let checking = 0;
+  const check = () => {
+    checking = 0;
+    waiting.forEach((w) => { const r = w.el.getBoundingClientRect(); if (r.top < innerHeight - w.share * Math.min(r.height, innerHeight)) w.go(); });
+  };
+  addEventListener('scroll', () => { if (waiting.size && !checking) checking = requestAnimationFrame(check); }, { passive: true });
   function enter(el, share, done) {
-    const io = new IntersectionObserver(([e]) => {
-      if (e.intersectionRatio < share && !(e.boundingClientRect.bottom < 0)) return;
+    const w = { el, share, go: () => {
+      if (!waiting.delete(w)) return;
       io.disconnect();
       el.classList.add('in');
       done?.();
+    } };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.intersectionRatio >= share || e.boundingClientRect.bottom < 0) w.go();
     }, { threshold: [0, share] });
+    waiting.add(w);
     io.observe(el);
   }
 
   menu();
   faq();
   tiles();
-  $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault())); // PROVISIONAL links go nowhere yet
+  $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   centrePhoto();
   if (motion) {
     hero();
@@ -150,25 +164,39 @@ try {
     const start = () => {
       if (started) return;
       started = true;
-      type();
+      if (document.fonts.check(font, 'Big Ideas')) type();
+      else { caret.classList.add('is-resting'); title.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease-out' }); }
       section.classList.add('in');
       lines(section);
     };
-    Promise.race([document.fonts.load('400 100px Lora', 'Big Ideas'), new Promise((r) => setTimeout(r, 800))]).then(start, start);
+    // The headline is typed only in Lora. A late font would move the letters, so wait for it; if it does not come, a fade
+    const font = '400 100px Lora';
+    Promise.race([document.fonts.load(font, 'Big Ideas'), new Promise((r) => setTimeout(r, 2500))]).then(start, start);
 
     /* The whole headline stays in the page. A clip opens it letter by letter, and the caret follows */
     function type() {
-      const box = title.getBoundingClientRect(), rest = caret.getBoundingClientRect(), gap = rest.left - box.right;
-      const letters = [], range = document.createRange(), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) {
+      let box, rest, gap, letters, pad, last;
+      const measure = () => {
+        title.style.clipPath = caret.style.transform = '';
+        box = title.getBoundingClientRect(); rest = caret.getBoundingClientRect(); gap = rest.left - box.right;
+        letters = [];
+        const range = document.createRange(), walk = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
         for (let i = 0; i < walk.currentNode.length; i++) {
           range.setStart(walk.currentNode, i);
           range.setEnd(walk.currentNode, i + 1);
           const r = range.getBoundingClientRect();
           if (r.width) letters.push({ right: r.right - box.left, left: r.left - box.left, top: r.top - box.top, bottom: r.bottom - box.top });
         }
-      }
-      const pad = box.height, last = letters.at(-1), t0 = performance.now() + 450;
+        }
+        pad = box.height; last = letters.at(-1);
+      };
+      measure();
+      let typing = true;
+      const again = () => { if (typing) measure(); };
+      document.fonts.addEventListener('loadingdone', again);
+      addEventListener('resize', again);
+      const t0 = performance.now() + 450;
       const show = (n) => {
         const at = letters[Math.max(n - 1, 0)], x = n ? at.right : letters[0].left;
         const firstLine = at.top < last.top - 4;
@@ -181,8 +209,11 @@ try {
       const tick = (now) => {
         const n = Math.floor(clamp((now - t0) / 1000) * letters.length);
         if (n < letters.length) { show(n); return requestAnimationFrame(tick); }
+        typing = false;
         title.style.clipPath = caret.style.transform = '';
         caret.classList.add('is-resting');
+        document.fonts.removeEventListener('loadingdone', again);
+        removeEventListener('resize', again);
       };
       show(0);
       requestAnimationFrame(tick);
@@ -216,12 +247,15 @@ try {
     });
 
     let scale = 1; // canvas pixels per drawing unit
+    let seenFrom = 0, seenTo = W; // the part of the drawing that is inside the screen, across
     const size = () => {
       const w = canvas.clientWidth, h = w * H / W;
       const ratio = Math.min(devicePixelRatio, mouse.matches ? 1.5 : 1.25, Math.sqrt(2.6e6 / (w * h)));
       scale = w * ratio / W;
       canvas.width = Math.round(W * scale);
       canvas.height = Math.round(H * scale);
+      const r = canvas.getBoundingClientRect();
+      seenFrom = clamp(-r.left / r.width) * W; seenTo = clamp((root.clientWidth - r.left) / r.width) * W;
     };
     new ResizeObserver(() => requestAnimationFrame(size)).observe(canvas);
     size();
@@ -237,6 +271,7 @@ try {
       });
       section.addEventListener('pointerleave', () => { pointer.want = 0; });
     }
+    const wander = !mouse.matches, drift = wander ? 1.6 : 1;
 
     /* A second, smaller canvas shows part of the drawing through a gradient mask, stronger */
     const strong = (x, y, w, h, mask, alpha) => {
@@ -256,12 +291,18 @@ try {
 
     loop(section, (t, step) => {
       const ease = (rate) => 1 - Math.exp(-rate * step);
+      if (wander && t > 1.5) {
+        const mid = (seenFrom + seenTo) / 2, half = (seenTo - seenFrom) / 2;
+        pointer.tx = mid + half * .7 * Math.sin(t * .29);
+        pointer.ty = H * (.32 + .16 * Math.sin(t * .41 + 1.2));
+        if (!pointer.want) { pointer.x = pointer.tx; pointer.y = pointer.ty; pointer.want = 1; }
+      }
       pointer.x += (pointer.tx - pointer.x) * ease(12);
       pointer.y += (pointer.ty - pointer.y) * ease(12);
       pointer.on += (pointer.want - pointer.on) * ease(6);
       const { x: px, y: py, on } = pointer;
       const move = (x, y) => {
-        const a = 7 * Math.sin(x / 230 + t * .9) + 5 * Math.cos(y / 170 - t * .7);
+        const a = drift * (7 * Math.sin(x / 230 + t * .9) + 5 * Math.cos(y / 170 - t * .7));
         if (on < .01) return [x + a * .4, y + a];
         const dx = x - px, dy = y - py, r = Math.hypot(dx, dy) || 1;
         const push = on * 112 * Math.exp(-r * r / 45000) * (r / (r + 40)) / r;
@@ -284,7 +325,7 @@ try {
       if (t < 1.5) strong(0, H * (1.05 - 1.1 * risen) - 30, W, 290, front, .5 * (1 - risen * .9));
       else if (on > .01) strong(px - 300, py - 300, 600, 600, spot, .43 * on);
       else glow.style.opacity = 0;
-    }, () => (pointer.on > .01 || pointer.want ? 60 : 30));
+    }, () => (!wander && (pointer.on > .01 || pointer.want) ? 60 : 30));
   }
 
   /* ---------- Services ---------- */
@@ -331,21 +372,13 @@ try {
     mode();
   }
 
-  /* ---------- Quote: words light up as the visitor scrolls ---------- */
+  /* ---------- Quote: once it is on screen, the words rise in one after another, then the author (CSS) ---------- */
   function quote() {
-    const text = $('.quote blockquote'), author = $('.quote figcaption');
-    text.innerHTML = text.textContent.trim().split(/\s+/).map((w) => `<span>${w}</span>`).join(' ');
-    const words = $$('span', text);
-    const read = () => {
-      const r = text.getBoundingClientRect();
-      if (r.top > innerHeight * 1.2 && words[0].style.opacity) return;
-      const reach = clamp((innerHeight * .85 - r.top) / (innerHeight * .35 + r.height / 2)) * (words.length + 4);
-      words.forEach((w, i) => { w.style.opacity = (.26 + .74 * clamp((reach - i) / 4)).toFixed(2); });
-      author.style.opacity = clamp((reach - words.length) / 4).toFixed(2);
-    };
-    addEventListener('scroll', read, { passive: true });
-    addEventListener('resize', read);
-    read();
+    const section = $('.quote'), text = $('blockquote', section);
+    const words = text.textContent.trim().split(/\s+/);
+    text.innerHTML = `<span class="sr-only">${words.join(' ')}</span><span aria-hidden="true">${words.map((w, i) => `<span class="word" style="--i:${i}">${w}</span>`).join(' ')}</span>`;
+    section.style.setProperty('--words', words.length);
+    enter(text, .4, () => section.classList.add('in'));
   }
 
   /* ---------- Numbers: digits roll like a counter. Screen readers get the plain value ---------- */
@@ -368,6 +401,10 @@ try {
   function brands() {
     const area = $('.bubbles'), pushes = $$('.bubble__push', area).map((el) => ({ el, x: 0, y: 0 }));
     enter(area, .33);
+    $$('img', area).forEach((img) => {
+      const ready = () => img.parentElement.classList.add('is-loaded');
+      if (img.complete && img.naturalWidth) ready(); else { img.addEventListener('load', ready, { once: true }); img.addEventListener('error', ready, { once: true }); }
+    });
     let at = null;
     if (mouse.matches) {
       area.parentElement.addEventListener('pointermove', (e) => { at = e; });

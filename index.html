@@ -8,11 +8,12 @@
   <meta name="description" content="We help businesses find their voice, tell their story, and show up with confidence—online and off">
   <meta name="theme-color" content="#f4f5f6">
   <script>
-    /* "js" turns on the interactive layout, "motion" the entrances. Without them the page is complete and still. */
-    (function (d) { d.className = 'js motion'; })(document.documentElement);
+    /* "js" turns on the interactive layout, "motion" the entrances, "grain" the film grain (experiment, ?grain=0 turns it off). Without them the page is complete and still. */
+    (function (d) { d.className = 'js motion' + (/[?&]grain=0\b/.test(location.search) ? '' : ' grain'); })(document.documentElement);
   </script>
-  <link rel="stylesheet" href="styles.css?v=2">
-  <script src="main.js?v=2" defer onerror="document.documentElement.className=''"></script>
+  <link rel="preload" href="assets/fonts/lora-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="main.js?v=3" defer onerror="document.documentElement.className=''"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -92,7 +93,6 @@
     <section class="services" id="services" aria-labelledby="services-title">
       <div class="services__stage">
         <h2 class="sr-only" id="services-title">Services</h2>
-        
         <ul class="services__nav">
           <li><a href="#service-web-design" aria-current="true">Web Design</a></li>
           <li><a href="#service-social">Social</a></li>
@@ -105,7 +105,6 @@
           <div class="service__media">
             <img src="assets/img/service-web-design.webp" srcset="assets/img/service-web-design-720.webp 720w, assets/img/service-web-design.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" fetchpriority="low" decoding="async">
           </div>
-          
           <a class="card" href="#work">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
@@ -121,7 +120,6 @@
           <div class="service__media">
             <img src="assets/img/service-social.webp" srcset="assets/img/service-social-720.webp 720w, assets/img/service-social.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          
           <a class="card" href="#work">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
@@ -137,7 +135,6 @@
           <div class="service__media">
             <img src="assets/img/service-seo.webp" srcset="assets/img/service-seo-720.webp 720w, assets/img/service-seo.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          
           <a class="card" href="#work">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
@@ -153,7 +150,6 @@
           <div class="service__media">
             <img src="assets/img/service-ppc.webp" srcset="assets/img/service-ppc-720.webp 720w, assets/img/service-ppc.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          
           <a class="card" href="#work">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
@@ -169,7 +165,6 @@
           <div class="service__media">
             <img src="assets/img/service-brand.webp" srcset="assets/img/service-brand-720.webp 720w, assets/img/service-brand.webp 1200w" sizes="(min-width: 1920px) 705px, (min-width: 1024px) 37vw, 92vw" width="1200" height="1200" alt="" loading="lazy" decoding="async">
           </div>
-          
           <a class="card" href="#work">
             <span class="card__title">Project Name</span>
             <span class="card__text">Lorem ipsum dolor sit amet consectetur. Pulvinar lacus sed ornare dolor.</span>
@@ -239,8 +234,8 @@
           </a>
         </li>
         <li>
-          <a class="tile tile--open" href="#work">
-            
+          <a class="tile" href="#work">
+            <img src="assets/img/project-6.webp" width="390" height="391" alt="" loading="lazy" decoding="async">
             <span class="tile__flat" aria-hidden="true"></span>
             <span class="tile__panel">
               <span class="tile__title">Website Design Dallas</span>
@@ -319,7 +314,6 @@
       <section class="brands" aria-labelledby="brands-title">
         <h2 id="brands-title">Every Brand Is <span class="marked">Different.<img class="stroke" src="assets/svg/stroke-different.svg" alt=""></span> <br>We Treat It That Way.</h2>
         <p>From startups to established brands, we help our clients grow with confidence, clarity, and purpose.</p>
-        
         <ul class="bubbles">
           <li style="--x:156.1;--y:4.5;--d:231.7;--px:16;--py:0;--pd:100;--i:9"><span class="bubble__push"><span class="bubble__float"><img src="assets/svg/logo-starbucks.svg" width="232" height="232" alt="Starbucks" loading="lazy"></span></span></li>
           <li style="--x:378.8;--y:101.6;--d:231.7;--px:24;--py:116;--pd:92;--i:3"><span class="bubble__push"><span class="bubble__float"><img src="assets/svg/logo-airbnb.svg" width="232" height="232" alt="Airbnb" loading="lazy"></span></span></li>
@@ -337,7 +331,6 @@
 
     <section class="quote" aria-label="Client quote">
       <img class="quote__mark" src="assets/svg/quote.svg" width="50" height="44" alt="">
-      
       <figure>
         <blockquote>When our legacy brand needed to pivot with purpose, Big Fish Consulting acted as our strategic sounding board. They completely avoid cookie-cutter approaches, helping us make confident moves with less guesswork and more clarity. They truly proved that collaboration comes first</blockquote>
         <figcaption>Global VP of Marketing, Ford Motor Company.</figcaption>
@@ -346,12 +339,10 @@
 
     <section class="numbers" aria-labelledby="numbers-title">
       <div class="numbers__text">
-        
         <h2 id="numbers-title">Our 18 years of <br><span class="marked">achievements<img class="stroke" src="assets/svg/stroke-achievements.svg" alt=""></span></h2>
         <p>With our super powers we have reached this</p>
         <a class="btn btn--yellow" href="#contact">Connect With Us</a>
       </div>
-      
       <dl class="stats">
           <div class="stat">
             <dt>Lorem ipsum stats</dt>
@@ -390,7 +381,6 @@
 
     <section class="faq" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Frequently Asked Questions</h2>
-      
       <div class="faq__list">
         <details class="faq__item" name="faq" open>
           <summary><span class="faq__fill" aria-hidden="true"></span><span class="faq__question">Deadlights jack lad schooner scallywag dance the hempen?</span><svg class="faq__chevron" viewBox="0 0 39 39" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary>
@@ -423,7 +413,6 @@
         <h2 id="final-title"><span class="line"><span>Let's Make Something</span></span> <span class="line"><span>Great Together.</span></span></h2>
         <p class="final__text">Big ideas start with small conversations. Tell us a little about your goals, and we'll show you how we can help.</p>
         <a class="btn btn--yellow" href="mailto:help@bigfishdallas.com">Connect With Us</a>
-        
         <ul class="final__notes">
           <li><svg viewBox="0 0 19.93 19.93" aria-hidden="true"><use href="#i-check"/></svg>Free consultation</li>
           <li><svg viewBox="0 0 19.93 19.93" aria-hidden="true"><use href="#i-clock"/></svg>2-week kickoff</li>
@@ -434,7 +423,6 @@
 
     <section class="awards" aria-labelledby="awards-title">
       <h2 class="sr-only" id="awards-title">Awards</h2>
-      
       <ul>
         <li style="--w:241"><img src="assets/img/award-1.webp" width="241" height="254" alt="Web Excellence Awards: Excellence Award" loading="lazy" decoding="async"></li>
         <li style="--w:166"><img src="assets/img/award-2.webp" width="166" height="196" alt="Hermes Creative Awards 2022: Platinum Winner" loading="lazy" decoding="async"></li>
