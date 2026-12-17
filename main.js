@@ -64,6 +64,8 @@ try {
     services();
     quote();
     numbers();
+    icons();
+    waves();
     brands();
     team();
     enter($('.brands h2'), 1);
@@ -395,6 +397,77 @@ try {
     });
     enter($('.stats'), .35);
     enter($('.numbers h2'), 1);
+  }
+
+  /* ---------- Services card: the wave lines move one row at a time, like water passing under the card.
+     Each row sways a few pixels inside its own band and the rows overflow the card, so no line is ever cut or appears.
+     Pointer: while the card is hovered or focused. Touch: while the card is on screen. Leaving eases every row back home ---------- */
+  function waves() {
+    const cards = $$('.card').map((el) => ({ el, rows: $$('.card__waves i', el), want: 0, level: 0, size: 0 }));
+    let id = 0, last = 0, time = 0;
+    const tick = (now) => {
+      const real = (now - last) / 1000, step = Math.min(real, .05); // the sway never skips ahead; joining and leaving follow the clock
+      last = now; time += step;
+      let busy = false;
+      cards.forEach((c) => {
+        if (!c.want && !c.level) return;
+        busy = true;
+        c.level = c.want ? Math.min(1, c.level + real / 1.1) : Math.max(0, c.level - real / .8);
+        const amp = 9 / 440 * c.size, n = c.rows.length;
+        c.rows.forEach((row, r) => {
+          const k = clamp(c.level * 2 - r / (n - 1)), lv = k * k * (3 - 2 * k); // rows join top first, leave bottom first
+          const a = time * 2.4 - r * .55;
+          row.style.transform = lv ? `translate(${(amp * .6 * lv * Math.cos(a)).toFixed(2)}px, ${(amp * lv * Math.sin(a)).toFixed(2)}px)` : '';
+        });
+      });
+      id = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const set = (c, on) => {
+      c.want = on ? 1 : 0;
+      if (on) c.size = c.el.offsetWidth;
+      if (!id) { last = performance.now(); id = requestAnimationFrame(tick); }
+    };
+    cards.forEach((c) => {
+      c.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') set(c, true); });
+      c.el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') set(c, false); });
+      c.el.addEventListener('focus', () => set(c, true));
+      c.el.addEventListener('blur', () => set(c, false));
+      if (!mouse.matches) new IntersectionObserver(([e]) => set(c, e.isIntersecting), { threshold: .5 }).observe(c.el);
+    });
+  }
+
+  /* ---------- Stat icons: on every hover each piece moves on its own; together they make one gesture per icon.
+     Every piece leaves its place and comes back to it, so the icon ends exactly as drawn.
+     Touch has no hover: the four play once, one after another, when the numbers come in, and again on a tap ---------- */
+  function icons() {
+    // Per piece, in the order of the pieces in the icon: transform at the peak, the small overshoot, delay in ms, and the end (when not the start)
+    const moves = [
+      [['scaleY(.35)', 'scaleY(1.06)', 0], ['scaleY(.35)', 'scaleY(1.06)', 70], ['translateY(-10px)', 'translateY(2px)', 150], ['translateY(10px)', 'translateY(-2px)', 150]],
+      [['translateY(-9px)', 'translateY(1.5px)', 0], ['scale(.84)', 'scale(1.03)', 70], ['scaleX(.25)', 'scaleX(1.06)', 150]],
+      [['scale(0)', 'scale(1.35)', 150], ['scale(0)', 'scale(1.35)', 210], ['scale(0)', 'scale(1.35)', 270], ['translateX(-7px)', 'translateX(1.5px)', 0], ['scaleY(.9)', 'scaleY(1.02)', 40], ['translateX(7px)', 'translateX(-1.5px)', 0]],
+      [['rotate(45deg) scale(.7)', 'rotate(90deg) scale(1.04)', 0, 'rotate(90deg)'], ['rotate(45deg) scale(.7)', 'rotate(90deg) scale(1.04)', 80, 'rotate(90deg)'],
+        ['scaleX(.15)', 'scaleX(1.05)', 130], ['scaleX(.15)', 'scaleX(1.05)', 180], ['scaleX(.15)', 'scaleX(1.05)', 230], ['scaleX(.15)', 'scaleX(1.05)', 280]],
+    ];
+    const stats = $$('.stat').map((el, n) => ({ el, pieces: $$('.stat__icon .p', el), moves: moves[n] || [], busy: false }));
+    const play = (s, wait = 0) => {
+      if (s.busy) return; // a new hover during the gesture lets it finish, so nothing jumps
+      s.busy = true;
+      const runs = s.pieces.map((p, k) => {
+        const [peak, over, delay, end = 'none'] = s.moves[k] || ['none', 'none', 0];
+        return p.animate([
+          { transform: 'none', easing: 'cubic-bezier(.3, 0, .2, 1)' },
+          { transform: peak, offset: .4, easing: 'cubic-bezier(.45, 0, .25, 1)' },
+          { transform: over, offset: .74, easing: 'ease-in-out' },
+          { transform: end },
+        ], { duration: 780, delay: wait + delay });
+      });
+      Promise.allSettled(runs.map((a) => a.finished)).then(() => { s.busy = false; });
+    };
+    stats.forEach((s) => {
+      s.el.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') play(s); });
+      s.el.addEventListener('click', () => { if (!mouse.matches) play(s); });
+    });
+    if (!mouse.matches) enter($('.stats'), .35, () => stats.forEach((s, n) => play(s, 350 + n * 160)));
   }
 
   /* ---------- Brands: bubbles rise once, float, and move away from the pointer ---------- */
